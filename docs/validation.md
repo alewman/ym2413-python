@@ -1,6 +1,6 @@
 # Validation ladder
 
-**Where it stands, 2026-11-13:**
+**Where it stands, 2026-12-02:**
 
 | Rung | Judge | State |
 |---|---|---|
@@ -15,7 +15,9 @@
 | 7 | the boards | used by sms-python and famicom-python; their judges are theirs |
 
 `validation/faults.py`: 30 faults, every one caught (rung 0 catches 6, rung 1
-17, rung 2a 24, rung 3 10, the provisional record 13). Some faults in the list
+19, rung 2a 24, rung 3 10, the provisional record 13; rung 1 caught 17 until
+2026-12-02, when the second half of `test_table_iii_6_modulation_index`, which had
+checked nothing, was rewritten to check the fed-back term). Some faults in the list
 just below were not used because the code has no such switch (stepping the noise
 once a sample, SL 15 as the bottom); the 30 used are in the script.
 

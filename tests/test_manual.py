@@ -25,6 +25,8 @@ from helpers import (
     levels,
     melody,
     note,
+    press,
+    reference_value,
     rises,
     struck,
     tone_chip,
@@ -244,16 +246,45 @@ def test_table_iii_6_modulation_index(fb):
     if fb:
         swing = (2 * 2042) / 2 ** (8 - fb)  # the most the chip adds, in 1/1024 periods
         assert abs(swing * 2 * math.pi / 1024 - printed) / printed < 0.01
-        # ...and the chip does add it: the first sample where the two differ is
-        # the first where the shifted sum of the previous two outputs is not 0.
+        # ...and the chip does add it. Both chips are keyed on without running
+        # (press), so sample 0 is the first keyed one, and each list starts with
+        # the two outputs the modulator held at key-on. The term fed back into
+        # sample i is the shifted sum of the two outputs before it.
         chip = tone_chip(tone, f_number=0x100, block=2, key=0)
         still = tone_chip((0x21, 0x21, 0x00, 0, 0xF0, 0xF0, 0, 0), f_number=0x100, block=2, key=0)
+        a = [chip.before_previous[0], chip.previous[0]]
+        b = [still.before_previous[0], still.previous[0]]
         for each in (chip, still):
-            note(each, 0, 0x100, 2)
-        a, b = attribute(chip, "previous", 0, 400), attribute(still, "previous", 0, 400)
-        first = next(i for i in range(400) if a[i] != b[i])
-        assert (b[first - 1] + b[first - 2]) >> (8 - fb) != 0
-        assert all((b[i - 1] + b[i - 2]) >> (8 - fb) == 0 for i in range(2, first))
+            press(each, 0, 0x100, 2)
+        phases, attenuations = [], []
+        for _ in range(400):
+            chip.run(SAMPLE)
+            still.run(SAMPLE)
+            a.append(chip.previous[0])
+            b.append(still.previous[0])
+            phases.append(chip.phase[0] >> 9)
+            attenuations.append(chip.level[0])  # TL, KSL and AM are all 0 here
+
+        def fed_back(outputs, i):
+            return (outputs[i + 1] + outputs[i]) >> (8 - fb)
+
+        # The first sample where the two modulators differ is the first where
+        # the term is not 0 (until then the two histories are the same).
+        first = next(i for i in range(400) if a[i + 2] != b[i + 2])
+        assert first > 0  # sample 0 sees the silent key-on history: nothing fed back
+        assert fed_back(b, first) != 0
+        assert all(fed_back(b, i) == 0 for i in range(first))
+        # Every output is the operator (the tests' own writing of spec 6.2-6.9)
+        # at its phase moved by that term...
+        assert all(
+            a[i + 2] == reference_value(phases[i] + fed_back(a, i), attenuations[i])
+            for i in range(400)
+        )
+        # ...and the largest term, once the modulator swings at full scale, is
+        # the printed index: within 1%, or within one step of 1/1024 period
+        # where the shift's rounding is worth more than 1% (FB 1 and 2).
+        largest = max(abs(fed_back(a, i)) for i in range(400))
+        assert abs(largest - swing) <= max(1, swing / 100)
 
 
 # ------------------------------------------------------- Table III-7: decay

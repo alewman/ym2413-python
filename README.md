@@ -19,7 +19,7 @@ pairs = chip.take_outputs()   # one (melody, rhythm) pair per 72 clocks
 
 [docs/api.md](docs/api.md) is the whole surface.
 
-## Status
+## Status (counts measured 2026-12-02)
 
 **Built from documents.** The code is written from [docs/spec.md](docs/spec.md),
 which is written from the sources listed in [docs/phase0.md](docs/phase0.md);
