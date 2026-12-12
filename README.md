@@ -1,5 +1,8 @@
 # ym2413-python
 
+> **Lineage:** **ym2413-python** → ym2413-rust · fixes start here and flow down by merges ·
+> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 The Yamaha YM2413 (OPLL) FM sound chip, and the VRC7's DS1001 variant, as a
 readable pure-Python core for the family's boards (sms-python's FM unit,
 famicom-python's mapper 85). No runtime dependencies. PyPy 3.11 is the supported
